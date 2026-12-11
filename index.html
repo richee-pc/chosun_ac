@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교육활동 특기사항 모음</title>
+<meta name="claude:search" content="학교 여러 부서가 운영한 교육활동의 학생 특기사항을 한곳에 모아 함께 쓰는 페이지. 담임 또는 비담임을 고르고 암호와 소속 부서를 넣어 들어갑니다. 부서 교사는 여러 형태의 엑셀 파일이나 엑셀에서 복사한 표로 활동 기록을 올리고, 자기 부서 자료를 열어 보거나 지울 수 있으며, 담임교사는 자기 반 학생의 기록을 학생별 카드로 모아 보고 문구를 복사합니다. 생활기록부 입력 참고 자료 모음, 창체 특기사항 전달 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for teachers, calm and exact
+   IDEA the school record binder: class tabs on the side, one sheet per student, a red 확인 stamp
+   PICTURE the class's sheets themselves, large, opened on the teacher's own class
+   COLOUR white sheets, record blue #1d3f91 band, stamp red #d43a2c accent
+   TYPE IBM Plex Sans KR 700 + 400
+   LAYOUT blue band with title and tabs; class column left, student sheets right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f8,#11141b);--paper:light-dark(#ffffff,#1a1f2a);--ink:light-dark(#141a26,#e9ecf3);--mute:light-dark(#5a6375,#9aa3b5);--line:light-dark(#dde1e8,#2c3342);--blue:#1d3f91;--blue2:light-dark(#e8eefb,#1f2b49);--red:#d43a2c}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--blue);color:#fff;padding:28px max(5vw,16px) 0}
+.tline{display:flex;flex-wrap:wrap;gap:12px;align-items:start;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em}
+.top p{margin:8px 0 20px;color:#d6def3;max-width:62ch}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d6def3}
+.who button{border:1px solid #6f8ad0;background:transparent;color:#fff;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;min-height:20px}
+.tabs button{border:0;background:transparent;color:#d6def3;padding:12px 18px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7aa0ff;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+.note{font-size:14px;color:var(--mute);margin:0 0 16px}
+.status{font-size:14px;margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--blue2)}
+.status.warn{background:color-mix(in srgb,var(--red) 12%,var(--paper));color:var(--ink)}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h2{font-size:18px;margin:0 0 12px}
+.gr b{display:block;font-size:14px;color:var(--mute);margin-bottom:6px;font-weight:500}
+.cls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.cls span{min-height:40px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;position:relative;color:var(--mute)}
+.cls span.me{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.cls span i{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-style:normal;font-size:12px;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 5px;text-align:center}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+:root[data-theme=dark] .link{color:#9db6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#9db6ff}}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.head h2{font-size:clamp(24px,3vw,32px);margin:0;letter-spacing:-.02em;line-height:1.1}
+.head .sub{color:var(--mute);font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=password],textarea{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.stu{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.stu>header{display:flex;gap:12px;align-items:baseline;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--blue2)}
+.stu>header b{font-size:18px}
+.stu>header span{color:var(--mute);font-size:14px}
+.rec{padding:16px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;position:relative}
+.rec:first-of-type{border-top:0}
+.rec h3{margin:0;font-size:16px}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta span{white-space:nowrap}
+.txt{grid-column:1/-1;margin:6px 0 0;white-space:pre-wrap}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.bytes{font-size:13px;color:var(--mute);white-space:nowrap}
+.area{font-size:13px;border:1px solid var(--line);border-radius:20px;padding:1px 10px;white-space:nowrap;align-self:start}
+.stamp{position:absolute;right:18px;bottom:12px;border:2px solid var(--red);color:var(--red);border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-weight:700;font-size:15px;transform:rotate(-12deg);opacity:.85;pointer-events:none}
+.rec.done .txt{color:var(--mute)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.gate{max-width:460px;margin:8px auto}
+label.l{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
+.role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.role button{min-height:64px;border:2px solid var(--line);background:var(--paper);border-radius:10px;cursor:pointer;font-weight:700;font-size:17px;line-height:1.3}
+.role button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.role button[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin:8px 0 0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.form .full{grid-column:1/-1}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--mute)}
+.drop.on{border-color:var(--blue);background:var(--blue2)}
+.help{background:var(--blue2);border-radius:10px;padding:12px 16px;font-size:14px;margin-top:10px}
+.help ol{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{font-weight:500;color:var(--mute);white-space:nowrap}
+td.bad{color:var(--red)}
+td.n{white-space:nowrap}
+td.t{white-space:pre-wrap;min-width:16em}
+.own{font-size:13px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgb(10 15 30/.55);display:grid;place-items:start center;padding:4vh 12px;overflow:auto;z-index:10}
+.dlg{background:var(--paper);border-radius:14px;max-width:960px;width:100%;padding:22px}
+.dlg h2{margin:0 0 4px;font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.15}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.cls{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:600px){.cls{grid-template-columns:repeat(5,minmax(0,1fr))}.form{grid-template-columns:minmax(0,1fr)}.rec{grid-template-columns:minmax(0,1fr)}.stamp{width:48px;height:48px;font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flex;gap:12px}.stack td::before{content:attr(data-l);color:var(--mute);min-width:4.5em;flex:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="tline">
+    <h1>교육활동 특기사항 모음</h1>
+    <div class="who" id="who" hidden><span id="who-t"></span><button id="logout">나가기</button></div>
+  </div>
+  <p>부서에서 올린 활동 기록을 담임선생님이 반별로 모아 봅니다.</p>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+
+<main class="wrap">
+  <p class="status" id="status" hidden></p>
+
+  <section id="v-gate" class="panel gate">
+    <h2>들어가기</h2>
+    <div class="role" role="group" aria-label="담임 여부">
+      <button id="r-hr" aria-pressed="false">담임<small>우리 반 기록 보기</small></button>
+      <button id="r-no" aria-pressed="false">비담임<small>부서 자료 올리기</small></button>
+    </div>
+    <div id="g-more" hidden>
+      <label class="l" for="g-pw">암호</label>
+      <input type="password" id="g-pw" autocomplete="off" inputmode="numeric">
+      <div class="row2" id="g-cls">
+        <div><label class="l" for="g-gr">학년</label><select id="g-gr"></select></div>
+        <div><label class="l" for="g-cl">반</label><select id="g-cl"></select></div>
+      </div>
+      <label class="l" for="g-dept" id="g-dept-l">소속 부서</label>
+      <select id="g-dept"></select>
+      <input type="text" id="g-new" placeholder="새 부서 이름 (예: 정보부)" hidden style="margin-top:8px">
+      <p class="err" id="g-err"></p>
+      <button class="btn pri" id="g-go" style="width:100%">들어가기</button>
+    </div>
+  </section>
+
+  <section id="v-view" hidden>
+    <div class="grid">
+      <aside class="panel">
+        <h2>우리 반</h2>
+        <div id="pick"></div>
+        <p class="note">암호를 넣고 고른 반만 열립니다. 다른 반을 보려면 나가기를 눌러 다시 들어오세요.</p>
+      </aside>
+      <section>
+        <div class="head">
+          <div><h2 id="cl-title"></h2><div class="sub" id="cl-sub"></div></div>
+          <div class="filters">
+            <select id="f-area" aria-label="영역" style="width:auto"></select>
+            <button class="btn sm" id="reload">새로고침</button>
+            <button class="btn sm" id="copy-all">반 전체 복사</button>
+          </div>
+        </div>
+        <div id="sheets"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="v-up" hidden>
+    <div class="panel">
+      <h2>활동 기록 올리기</h2>
+            <p class="note">학번(또는 학년·반·번호), 이름, 특기사항이 있는 엑셀이면 양식은 달라도 됩니다. 제목 줄이 있거나, 반마다 시트가 나뉘어 있거나, 학번이 2-3-4처럼 적혀 있어도 읽습니다.</p>
+      <div class="form">
+        <div class="full"><label class="l" for="u-act">활동명</label><input type="text" id="u-act" placeholder="예: 겨울 메이커 캠프"></div>
+        <div><label class="l" for="u-area">영역</label><select id="u-area"></select></div>
+        <div><label class="l" for="u-dept">담당 부서</label><select id="u-dept"></select><input type="text" id="u-new" placeholder="새 부서 이름" hidden style="margin-top:8px"></div>
+        <div><label class="l" for="u-tch">담당 교사</label><input type="text" id="u-tch" placeholder="예: 홍길동"></div>
+        <div><label class="l" for="u-per">기간</label><input type="text" id="u-per" placeholder="예: 12/22~12/24"></div>
+        <div><label class="l" for="u-hr">시간</label><input type="text" id="u-hr" inputmode="numeric" placeholder="예: 14"></div>
+        <div class="full">
+          <label class="l" for="u-file">파일 올리기 (.xlsx, .xls, .csv)</label>
+          <div class="drop" id="drop"><input type="file" id="u-file" accept=".xlsx,.xlsm,.xls,.csv,.ods"><div>파일을 여기로 끌어다 놓아도 됩니다</div></div>
+        </div>
+        <div class="full">
+          <label class="l" for="u-paste">또는 엑셀에서 복사해 붙여 넣기</label>
+          <textarea id="u-paste" rows="4" placeholder="엑셀에서 머리글과 학생 줄을 함께 선택해 복사(Ctrl+C)한 뒤 여기에 붙여 넣으세요(Ctrl+V)"></textarea>
+          <div class="help">암호가 걸린 엑셀 파일은 열 수 없습니다. 엑셀에서 파일을 암호로 연 뒤, 머리글부터 마지막 학생까지 선택해 복사하고 위 칸에 붙여 넣어 주세요.</div>
+        </div>
+      </div>
+      <p class="err" id="u-err"></p>
+      <div id="u-prev"></div>
+      <div class="filters" style="margin-top:12px">
+        <button class="btn pri" id="u-save" disabled>등록</button>
+        <button class="btn" id="u-clear">비우기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-acts" hidden>
+    <div class="panel">
+      <h2>등록된 활동</h2>
+      <p class="note" id="acts-note"></p>
+      <div class="scroll"><table class="stack"><thead><tr><th>활동명</th><th>영역</th><th>부서</th><th>기간</th><th>학생</th><th>올린 날</th><th></th></tr></thead><tbody id="act-list"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="d-title" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const DKEY='tlog.done.v1', UKEY='tlog.session.v1', GRADES=[1,2,3], CLASSES=15;
+const AREAS=['자율·자치','동아리','진로','봉사','기타'], NEW='__new__';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2000)};
+const bytes=s=>{let b=0;for(const ch of String(s)){b+=ch==='\n'?2:ch.charCodeAt(0)>127?3:1}return b};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast('복사했습니다')}catch(e){toast('복사하지 못했습니다. 글을 직접 선택해 주세요')}};
+const dk=s=>String(s||'').replace(/\s/g,'');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtDate=t=>{if(!t)return '';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+
+
+/* ---------- server: Google Apps Script ---------- */
+const URL_=String((window.TLOG_CONFIG||{}).scriptUrl||'').trim();
+const st={depts:[],acts:null,recs:null};
+const status=(m,warn)=>{const s=$('status');s.textContent=m||'';s.classList.toggle('warn',!!warn);s.hidden=!m};
+async function call(action,data={}){
+  if(!URL_)throw new Error('서버 주소가 설정되지 않았습니다. config.js에 Apps Script 주소를 넣어 주세요.');
+  let res;
+  try{res=await fetch(URL_,{method:'POST',body:JSON.stringify({action,pw:user?.pw||data.pw,...data})})}
+  catch(e){throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.')}
+  let j;try{j=await res.json()}catch(e){throw new Error('서버 응답을 읽지 못했습니다. Apps Script 배포 설정(액세스: 모든 사용자)을 확인해 주세요.')}
+  if(!j.ok){const err=new Error(j.error||'요청을 처리하지 못했습니다.');err.code=j.code;if(j.code==='pw'&&user&&action!=='login'){user=null;ss.set(UKEY,null);start()}throw err}
+  return j;
+}
+async function loadDepts(){try{const j=await call('depts');st.depts=j.depts||[]}catch(e){}refreshDeptSelects()}
+/* ---------- selects ---------- */
+const opts=(el,arr,v)=>{el.innerHTML=arr.map(x=>`<option value="${esc(x[0])}"${String(x[0])===String(v)?' selected':''}>${esc(x[1])}</option>`).join('')};
+opts($('g-gr'),GRADES.map(g=>[g,g+'학년']),1);
+opts($('g-cl'),Array.from({length:CLASSES},(_,i)=>[i+1,(i+1)+'반']),1);
+opts($('u-area'),AREAS.map(a=>[a,a]),AREAS[0]);
+opts($('f-area'),[['','모든 영역'],...AREAS.map(a=>[a,a])],'');
+const deptList=()=>[...new Set(st.depts.map(d=>d.trim()))].sort((a,b)=>a.localeCompare(b,'ko'));
+function fillDept(sel,inp,v,allowNone){
+  const list=deptList();if(v&&!list.some(d=>dk(d)===dk(v)))list.push(v);
+  const cur=sel.value&&sel.value!==NEW?sel.value:v||'';
+  opts(sel,[...(allowNone?[['','없음']]:[['','부서를 고르세요']]),...list.map(d=>[d,d]),[NEW,'+ 새 부서 직접 입력']],sel.value===NEW?NEW:cur);
+  inp.hidden=sel.value!==NEW;
+}
+const pickedDept=(sel,inp)=>sel.value===NEW?inp.value.trim():sel.value;
+$('g-dept').addEventListener('change',()=>{$('g-new').hidden=$('g-dept').value!==NEW;if(!$('g-new').hidden)$('g-new').focus()});
+$('u-dept').addEventListener('change',()=>{$('u-new').hidden=$('u-dept').value!==NEW;if(!$('u-new').hidden)$('u-new').focus()});
+
+
+/* ---------- gate ---------- */
+const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let role=null,user=ss.get(UKEY);
+function refreshDeptSelects(){if(!$('g-more').hidden)fillDept($('g-dept'),$('g-new'),'',role==='hr');if(user)fillDept($('u-dept'),$('u-new'),user.dept,false)}
+const setRole=r=>{role=r;$('r-hr').setAttribute('aria-pressed',r==='hr');$('r-no').setAttribute('aria-pressed',r==='no');$('g-more').hidden=false;$('g-cls').hidden=r!=='hr';$('g-dept-l').textContent=r==='hr'?'소속 부서 (자료를 올릴 때만)':'소속 부서';fillDept($('g-dept'),$('g-new'),'',r==='hr');$('g-err').textContent='';$('g-pw').focus()};
+$('r-hr').addEventListener('click',()=>setRole('hr'));
+$('r-no').addEventListener('click',()=>setRole('no'));
+$('g-go').addEventListener('click',async()=>{
+  const pw=$('g-pw').value,dept=pickedDept($('g-dept'),$('g-new'));
+  if(!pw){$('g-err').textContent='암호를 넣어 주세요';return}
+  if(role==='no'&&!dept){$('g-err').textContent='소속 부서를 고르거나 새로 입력해 주세요';return}
+  const b=$('g-go');b.disabled=true;b.textContent='확인하는 중…';
+  try{
+    const j=await call('login',{pw});st.depts=j.depts||[];
+    user={role,dept,pw,g:role==='hr'?+$('g-gr').value:null,c:role==='hr'?+$('g-cl').value:null};
+    if(dept&&!st.depts.some(d=>dk(d)===dk(dept))){const k=await call('addDept',{name:dept});st.depts=k.depts||st.depts}
+    ss.set(UKEY,user);$('g-pw').value='';$('g-new').value='';$('g-err').textContent='';start();
+  }catch(e){user=null;$('g-err').textContent=e.message}
+  b.disabled=false;b.textContent='들어가기';
+});
+$('g-pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('g-go').click()});
+$('logout').addEventListener('click',()=>{user=null;ss.set(UKEY,null);st.acts=st.recs=null;start()});
+
+/* ---------- tabs ---------- */
+const TABS=[['view','우리 반 기록'],['up','자료 올리기'],['acts','등록된 활동']];
+let cur=null;
+function show(t){cur=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(([k])=>$('v-'+k).hidden=k!==t);if(t==='view')loadClass();if(t==='acts')loadActs();if(t==='up')fillDept($('u-dept'),$('u-new'),user.dept,false)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+function start(){
+  $('v-gate').hidden=!!user;$('who').hidden=!user;
+  if(!user){TABS.forEach(([k])=>$('v-'+k).hidden=true);$('tabs').innerHTML='';role=null;$('g-more').hidden=true;$('r-hr').setAttribute('aria-pressed',false);$('r-no').setAttribute('aria-pressed',false);return}
+  $('who-t').textContent=user.role==='hr'?`${user.g}학년 ${user.c}반 담임${user.dept?' · '+user.dept:''}`:`비담임 · ${user.dept}`;
+  const list=TABS.filter(([k])=>user.role==='hr'||k!=='view');
+  $('tabs').innerHTML=list.map(([k,l])=>`<button role="tab" data-t="${k}">${l}</button>`).join('');
+  $('u-dept').value='';fillDept($('u-dept'),$('u-new'),user.dept,false);
+  show(list[0][0]);
+}
+
+/* ---------- homeroom view ---------- */
+async function loadClass(){
+  st.recs=null;renderBoard();
+  try{const j=await call('classRecs',{g:user.g,c:user.c});st.recs=j.recs||[]}catch(e){st.recs=[];$('cl-sub').textContent=e.message;return}
+  renderBoard();
+}
+function classRecs(){const f=$('f-area').value;return (st.recs||[]).map((r,i)=>({...r,id:r.aid+':'+r.g+'-'+r.c+'-'+r.n+':'+i})).filter(r=>!f||r.area===f)}
+function renderBoard(){
+  if(!user||user.role!=='hr')return;
+  const done=ls.get(DKEY,{});
+  const all=st.recs||[],cnt=new Set(all.map(r=>r.n)).size;
+  $('pick').innerHTML=`<div class="gr"><b>${user.g}학년</b><div class="cls">${Array.from({length:Math.max(10,user.c)},(_,i)=>{const c=i+1,me=c===user.c;return `<span class="${me?'me':''}">${c}${me&&cnt?`<i>${cnt}</i>`:''}</span>`}).join('')}</div></div>`;
+  $('cl-title').textContent=`${user.g}학년 ${user.c}반`;
+  if(!st.recs){$('cl-sub').textContent='불러오는 중입니다…';$('sheets').innerHTML='';return}
+  const rs=classRecs(),by={};
+  rs.forEach(r=>(by[r.n]=by[r.n]||[]).push(r));
+  const nums=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  const acts=new Set(rs.map(r=>r.aid)).size,dn=rs.filter(r=>done[r.id]).length;
+  $('cl-sub').textContent=rs.length?`학생 ${nums.length}명 · 활동 ${acts}개 · 기록 ${rs.length}건 중 ${dn}건 입력 완료`:'올라온 기록이 없습니다';
+  $('sheets').innerHTML=nums.length?nums.map(n=>{const list=by[n];return `<article class="stu"><header><b>${String(n).padStart(2,'0')}번 ${esc(list[0].name)}</b><span>활동 ${list.length}개</span></header>${list.map(r=>`<div class="rec${done[r.id]?' done':''}"><h3>${esc(r.act)}</h3><span class="area">${esc(r.area)}</span><div class="meta"><span>${esc(r.per)}</span>${r.hr?`<span>${esc(r.hr)}시간</span>`:''}<span>${esc(r.dept)}${r.tch?' '+esc(r.tch):''}</span></div><p class="txt">${esc(r.text)}</p><div class="acts"><button class="btn sm" data-copy="${esc(r.id)}">문구 복사</button><button class="btn sm" data-done="${esc(r.id)}" aria-pressed="${!!done[r.id]}">${done[r.id]?'입력 완료 취소':'입력 완료 표시'}</button><span class="bytes">${bytes(r.text)}바이트</span></div>${done[r.id]?'<span class="stamp">확인</span>':''}</div>`).join('')}</article>`}).join(''):`<div class="panel empty">이 반 학생이 참여한 활동 기록이 아직 없습니다.</div>`;
+}
+$('sheets').addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-done]');
+  if(c){const r=classRecs().find(x=>x.id===c.dataset.copy);if(r)copy(r.text)}
+  if(d){const done=ls.get(DKEY,{}),id=d.dataset.done;if(done[id])delete done[id];else done[id]=1;ls.set(DKEY,done);renderBoard()}
+});
+$('f-area').addEventListener('change',renderBoard);
+$('reload').addEventListener('click',loadClass);
+$('copy-all').addEventListener('click',()=>{const rs=classRecs().sort((a,b)=>a.n-b.n);if(!rs.length)return toast('복사할 기록이 없습니다');copy(rs.map(r=>`${r.n}번 ${r.name}\t${r.act}(${r.per}${r.hr?', '+r.hr+'시간':''})\t${r.text}`).join('\n'))});
+
+/* ---------- reading any spreadsheet layout ---------- */
+const norm=s=>String(s??'').replace(/[\s ]/g,'');
+function parseTSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"'&&f===''){q=true}else if(ch==='\t'){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+function parseId(v){
+  const s=norm(v);if(!s)return null;
+  let m=s.match(/^(\d)(\d{2})(\d{2})$/);if(m)return {g:+m[1],c:+m[2],n:+m[3]};
+  m=s.match(/^(\d)(\d)(\d{2})$/);if(m)return {g:+m[1],c:+m[2],n:+m[3]};
+  const ns=s.match(/\d+/g);if(ns&&ns.length===3&&ns.every(x=>x.length<=2))return {g:+ns[0],c:+ns[1],n:+ns[2]};
+  return null;
+}
+const TEXT_RE=[/특기사항|특기/,/세특|세부능력/,/기재(내용|문구|예시|안)?/,/문구/,/활동내용|내용/,/사항/,/평가|소견|비고/];
+function readSheet(rows,sheetName){
+  rows=rows.map(r=>(r||[]).map(x=>String(x??'').trim()));
+  const ctx=(sheetName||'')+' '+rows.slice(0,6).flat().join(' ');
+  const sg=(ctx.match(/([1-3])\s*학년/)||[])[1],sc=(String(sheetName||'').match(/(\d{1,2})\s*반/)||[])[1];
+  let hi=-1;
+  for(let i=0;i<Math.min(rows.length,25);i++){const h=rows[i].map(norm);if(h.some(x=>/^(학번|이름|성명|학생명|학생이름)$/.test(x)||/학번/.test(x))){hi=i;break}}
+  let ci;
+  if(hi>=0){
+    const h=rows[hi].map(norm),used=new Set();
+    const f=re=>{const i=h.findIndex((x,k)=>!used.has(k)&&re.test(x));if(i>=0)used.add(i);return i};
+    ci={id:f(/학번/),name:f(/^(이름|성명|학생명|학생이름|학생)$|이름|성명/),g:f(/^학년$/),c:f(/^반$/),n:f(/^(번호|번)$/)};
+    ci.text=-1;for(const re of TEXT_RE){const i=f(re);if(i>=0){ci.text=i;break}}
+    if(ci.id<0&&(ci.c<0||ci.n<0)){const body=rows.slice(hi+1);const k=h.findIndex((x,k)=>{if(used.has(k))return false;const v=body.map(r=>r[k]).filter(Boolean);return v.length&&v.filter(parseId).length>=v.length*.6});if(k>=0){ci.id=k;used.add(k)}}
+    if(ci.text<0){let best=-1,len=0;h.forEach((x,k)=>{if(used.has(k))return;const L=rows.slice(hi+1).reduce((s,r)=>s+(r[k]||'').length,0);if(L>len){len=L;best=k}});ci.text=best}
+  }else{
+    const w=Math.max(0,...rows.map(r=>r.length));const col=k=>rows.map(r=>r[k]||'');
+    const id=[...Array(w).keys()].find(k=>col(k).filter(x=>parseId(x)).length>=Math.max(1,col(k).filter(Boolean).length*.6));
+    if(id===undefined)return {rows:[],skip:true};
+    const name=[...Array(w).keys()].find(k=>k!==id&&col(k).filter(x=>/^[가-힣]{2,5}$/.test(norm(x))).length>0);
+    let best=-1,len=0;for(let k=0;k<w;k++){if(k===id||k===name)continue;const L=col(k).reduce((s,x)=>s+x.length,0);if(L>len){len=L;best=k}}
+    ci={id,name:name??-1,g:-1,c:-1,n:-1,text:best};
+  }
+  if(ci.text<0)return {rows:[],skip:true};
+  const out=[];
+  for(const r of rows.slice(hi+1)){
+    if(!r.some(Boolean))continue;
+    if(hi>=0&&ci.name>=0&&norm(r[ci.name])===norm(rows[hi][ci.name]))continue;
+    let p=ci.id>=0?parseId(r[ci.id]):null;
+    if(!p){const g=parseInt(r[ci.g])||+sg,c=parseInt(r[ci.c])||+sc,n=parseInt(r[ci.n]);if(g&&c&&n)p={g,c,n}}
+    const name=ci.name>=0?r[ci.name]||'':'',text=r[ci.text]||'';
+    if(!p&&!name&&!text)continue;
+    let why='';
+    if(!p)why='학번을 읽지 못함';else if(!GRADES.includes(p.g)||p.c<1||p.c>CLASSES||p.n<1)why='학번이 범위를 벗어남';else if(!text)why='특기사항 없음';
+    out.push({g:p?.g,c:p?.c,n:p?.n,name,text,ok:!why,why,sheet:sheetName||''});
+  }
+  return {rows:out};
+}
+function readBook(sheets){
+  let all=[];const used=[];
+  for(const s of sheets){const r=readSheet(s.rows,s.name);if(!r.skip&&r.rows.length){all=all.concat(r.rows);used.push(s.name)}}
+  if(!all.length)throw new Error('학번(또는 학년·반·번호)과 특기사항이 있는 표를 찾지 못했습니다. 머리글 줄까지 포함됐는지 확인해 주세요.');
+  return {rows:all,sheets:used};
+}
+
+
+/* ---------- upload ---------- */
+let parsed=null;
+function preview(){
+  const ok=parsed.rows.filter(r=>r.ok).length,multi=parsed.sheets.length>1;
+  $('u-prev').innerHTML=`<p class="note">${multi?`시트 ${parsed.sheets.length}개에서 `:''}${parsed.rows.length}줄을 읽었고, 그중 ${ok}줄을 등록할 수 있습니다.${ok<parsed.rows.length?' 빨간 줄은 등록되지 않습니다.':''}</p><div class="scroll" style="max-height:420px;overflow:auto"><table><thead><tr>${multi?'<th>시트</th>':''}<th>학년</th><th>반</th><th>번호</th><th>이름</th><th>특기사항</th><th>확인</th></tr></thead><tbody>${parsed.rows.map(r=>{const b=r.ok?'':' class="bad"';return `<tr>${multi?`<td class="n">${esc(r.sheet)}</td>`:''}<td${b}>${esc(r.g??'?')}</td><td${b}>${esc(r.c??'?')}</td><td${b}>${esc(r.n??'?')}</td><td class="n">${esc(r.name)}</td><td class="t">${esc(r.text)||'(비어 있음)'}</td><td${b} class="n">${r.ok?'등록':esc(r.why)}</td></tr>`}).join('')}</tbody></table></div>`;
+  $('u-save').disabled=!ok;
+}
+const fail=m=>{$('u-err').textContent=m;parsed=null;$('u-prev').innerHTML='';$('u-save').disabled=true};
+const LOCKED='암호가 걸린 엑셀 파일이라 열 수 없습니다. 엑셀에서 파일을 열고 표를 복사해 아래 칸에 붙여 넣어 주세요.';
+function readPaste(){const t=$('u-paste').value;if(!t.trim()){$('u-err').textContent='';parsed=null;$('u-prev').innerHTML='';$('u-save').disabled=true;return}try{parsed=readBook([{name:'',rows:parseTSV(t)}]);$('u-err').textContent='';preview()}catch(e){fail(e.message)}}
+let pt;$('u-paste').addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(readPaste,250)});
+function decodeText(u8){try{return new TextDecoder('utf-8',{fatal:true}).decode(u8)}catch(e){try{return new TextDecoder('euc-kr').decode(u8)}catch(e2){return new TextDecoder().decode(u8)}}}
+function readFile(file){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const u8=new Uint8Array(fr.result);
+    const cfb=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+    if(cfb&&/\.(xlsx|xlsm)$/i.test(file.name))return fail(LOCKED);
+    if(!window.XLSX)return fail('엑셀 읽기 도구를 불러오지 못했습니다. 엑셀에서 표를 복사해 아래 칸에 붙여 넣어 주세요.');
+    try{
+      const wb=/\.csv$/i.test(file.name)?XLSX.read(decodeText(u8).replace(/^﻿/,''),{type:'string'}):XLSX.read(u8,{type:'array'});
+      const sheets=wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,blankrows:false})}));
+      parsed=readBook(sheets);$('u-err').textContent='';preview();
+      if(!$('u-act').value)$('u-act').value=file.name.replace(/\.[^.]+$/,'');
+    }catch(e){fail(/password|encrypt|암호/i.test(String(e&&e.message))?LOCKED:(e.message||'파일을 읽지 못했습니다'))}
+  };
+  fr.readAsArrayBuffer(file);
+}
+$('u-file').addEventListener('change',e=>{const f=e.target.files[0];if(f){$('u-paste').value='';readFile(f)}});
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('on'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f){$('u-paste').value='';readFile(f)}});
+
+const clearUp=()=>{parsed=null;$('u-prev').innerHTML='';$('u-paste').value='';$('u-file').value='';$('u-save').disabled=true;$('u-err').textContent='';['u-act','u-tch','u-per','u-hr'].forEach(i=>$(i).value='')};
+$('u-clear').addEventListener('click',clearUp);
+$('u-save').addEventListener('click',async()=>{
+  const act=$('u-act').value.trim(),dept=pickedDept($('u-dept'),$('u-new'));
+  if(!act){$('u-err').textContent='활동명을 적어 주세요';return}
+  if(!dept){$('u-err').textContent='담당 부서를 고르거나 새로 입력해 주세요';return}
+  const rows=parsed.rows.filter(r=>r.ok).map(r=>({g:r.g,c:r.c,n:r.n,name:r.name,text:r.text}));
+  const b=$('u-save');b.disabled=true;b.textContent='등록하는 중…';
+  try{
+    const j=await call('addAct',{meta:{act,area:$('u-area').value,dept,tch:$('u-tch').value.trim(),per:$('u-per').value.trim(),hr:$('u-hr').value.trim()},rows});
+    if(!st.depts.some(d=>dk(d)===dk(dept)))st.depts.push(dept);
+    if(!user.dept){user.dept=dept;ss.set(UKEY,user);$('who-t').textContent=`${user.g}학년 ${user.c}반 담임 · ${dept}`}
+    toast(`${act} ${j.count}명을 등록했습니다`);clearUp();
+  }catch(e){$('u-err').textContent=e.message;b.disabled=false}
+  b.textContent='등록';
+});
+
+/* ---------- registered activities ---------- */
+const mayManage=a=>!!(user&&user.dept&&dk(a.dept)===dk(user.dept));
+async function loadActs(){
+  st.acts=null;renderActs();
+  try{const j=await call('listActs');st.acts=j.acts||[]}catch(e){st.acts=[];$('acts-note').textContent=e.message;return}
+  renderActs();
+}
+function renderActs(){
+  $('acts-note').textContent=user.dept?`${user.dept} 자료는 활동명을 눌러 내용을 보거나 지울 수 있습니다.`:'자료를 보거나 지우려면 나가기를 누르고 소속 부서를 골라 다시 들어오세요.';
+  if(!st.acts){$('act-list').innerHTML='<tr><td colspan="7">불러오는 중입니다…</td></tr>';return}
+  const l=[...st.acts].sort((a,b)=>(b.at||0)-(a.at||0));
+  $('act-list').innerHTML=l.length?l.map(a=>{const m=mayManage(a);return `<tr><td data-l="활동명">${m?`<button class="link" data-open="${esc(a.id)}">${esc(a.act)}</button>`:`<b>${esc(a.act)}</b>`}</td><td data-l="영역">${esc(a.area)}</td><td data-l="부서" class="n">${esc(a.dept)}${a.tch?' '+esc(a.tch):''}</td><td data-l="기간" class="n">${esc(a.per)}</td><td data-l="학생" class="n">${esc(a.count)}명</td><td data-l="올린 날" class="n">${esc(fmtDate(a.at))}</td><td data-l="">${m?`<button class="btn sm danger" data-del="${esc(a.id)}">삭제</button>`:'<span class="own">다른 부서 자료</span>'}</td></tr>`}).join(''):'<tr><td colspan="7">등록된 활동이 없습니다.</td></tr>';
+}
+$('act-list').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]');if(o)return openAct(o.dataset.open);
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const a=(st.acts||[]).find(x=>x.id===b.dataset.del);if(!a||!mayManage(a))return;
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='한 번 더 누르면 삭제';return}
+  b.disabled=true;b.textContent='지우는 중…';
+  try{await call('delAct',{id:a.id,dept:user.dept});toast(`${a.act}을(를) 삭제했습니다`);loadActs()}catch(err){toast(err.message);b.disabled=false;b.textContent='삭제';delete b.dataset.armed}
+});
+async function openAct(id){
+  const a=(st.acts||[]).find(x=>x.id===id);if(!a||!mayManage(a))return;
+  $('dlg').innerHTML=`<div class="head"><div><h2 id="d-title">${esc(a.act)}</h2><div class="sub">불러오는 중입니다…</div></div><div class="filters"><button class="btn sm pri" id="d-close">닫기</button></div></div>`;
+  $('ov').hidden=false;$('d-close').onclick=closeDlg;$('d-close').focus();
+  let j;try{j=await call('getAct',{id,dept:user.dept})}catch(e){$('dlg').querySelector('.sub').textContent=e.message;return}
+  if($('ov').hidden)return;
+  const rows=[...(j.rows||[])].sort((x,y)=>x.g-y.g||x.c-y.c||x.n-y.n);
+  const cls=new Set(rows.map(r=>r.g+'-'+r.c)).size;
+  $('dlg').innerHTML=`<div class="head"><div><h2 id="d-title">${esc(a.act)}</h2><div class="sub">${esc(a.area)} · ${esc(a.dept)}${a.tch?' '+esc(a.tch):''} · ${esc(a.per)}${a.hr?' · '+esc(a.hr)+'시간':''} · ${rows.length}명, ${cls}개 반</div></div><div class="filters"><button class="btn sm" id="d-copy">전체 복사</button><button class="btn sm pri" id="d-close">닫기</button></div></div><div class="scroll"><table class="stack"><thead><tr><th>학년</th><th>반</th><th>번호</th><th>이름</th><th>특기사항</th><th>바이트</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="학년" class="n">${esc(r.g)}</td><td data-l="반" class="n">${esc(r.c)}</td><td data-l="번호" class="n">${esc(r.n)}</td><td data-l="이름" class="n">${esc(r.name)}</td><td data-l="특기사항" class="t">${esc(r.text)}</td><td data-l="바이트" class="n">${bytes(r.text)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('d-close').onclick=closeDlg;$('d-close').focus();
+  $('d-copy').onclick=()=>copy(rows.map(r=>`${r.g}\t${r.c}\t${r.n}\t${r.name}\t${r.text}`).join('\n'));
+}
+const closeDlg=()=>{$('ov').hidden=true};
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeDlg()});
+
+window.__tlog={readBook,parseTSV,parseId};
+if(!URL_)status('서버 주소가 아직 설정되지 않았습니다. README의 설치 안내대로 config.js에 Apps Script 주소를 넣어 주세요.',true);else status('');
+start();loadDepts();
+}
+</script>
+</body>
+</html>
